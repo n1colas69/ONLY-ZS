@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { Marquee } from '@/components/layout/Marquee';
+import { LegacyProductRedirect } from '@/components/layout/LegacyProductRedirect';
 import { ProductGrid } from '@/components/products/ProductGrid';
 import { SearchBar } from '@/components/search/SearchBar';
 import { Icon } from '@/components/ui/Icon';
@@ -57,7 +58,6 @@ import { getCategoryImage, getFeaturedProducts, getLiteCatalog, getPublicProduct
 // para que el sorteo pase en cada visita real, no una sola vez.
 // ============================================================
 
-export const dynamic = 'force-dynamic';
 
 const FALLBACK_HERO = { src: '/images/gallery/hero.jpg', alt: 'ONLY ZS' };
 
@@ -88,6 +88,7 @@ export default function HomePage() {
 
   return (
     <>
+      <LegacyProductRedirect />
       {/* ---------- 1. APERTURA ----------
           El nombre se apoya sobre la foto, desbordando el margen.
           No hay botón de "comprar ahora": el catálogo está a un
@@ -257,7 +258,7 @@ export default function HomePage() {
             <div className="shadow-card">
               <div className="relative aspect-3/2 overflow-hidden bg-paper-dim">
                 <Image
-                  src={collaboration.heroImage}
+                  src={getImageUrl(collaboration.heroImage)}
                   alt=""
                   fill
                   sizes="(max-width: 48rem) 100vw, 60vw"

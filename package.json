@@ -6,13 +6,17 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "verify": "npm run typecheck && npm run lint && npm test",
+    "check:export": "node scripts/verify-static-export.mjs",
     "test:watch": "vitest",
     "images": "node scripts/measure-images.mjs",
-    "prebuild": "node scripts/measure-images.mjs"
+    "optimize:images": "node scripts/optimize-images.mjs",
+    "predev": "npm run images && npm run optimize:images",
+    "prebuild": "npm run images && npm run optimize:images",
+    "postbuild": "node scripts/prune-static-images.mjs"
   },
   "dependencies": {
     "next": "^16.3.2",
@@ -27,6 +31,7 @@
     "@types/react-dom": "^19.2.5",
     "eslint": "^9.39.1",
     "eslint-config-next": "^16.3.2",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4.3.3",
     "typescript": "^5.9.3",
     "vitest": "^4.1.11"

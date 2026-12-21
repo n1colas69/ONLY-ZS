@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { collaborations } from '@/data/collaborations';
+import { getImageUrl } from '@/data/image-sizes';
 import { homeCopy } from '@/data/site';
 
 // ============================================================
@@ -38,7 +39,7 @@ export default function CollaborationsPage() {
               <div className="shadow-card">
                 <div className="relative aspect-3/2 overflow-hidden bg-paper-dim md:aspect-3/1">
                   <Image
-                    src={collaboration.heroImage}
+                    src={getImageUrl(collaboration.heroImage)}
                     alt=""
                     fill
                     // Solo la primera se ve sin scrollear: era `priority`

@@ -14,7 +14,7 @@
 
 import type { Metadata } from 'next';
 import { getCategoryName } from '@/data/categories';
-import { getImageUrl } from '@/data/image-sizes';
+import { getOptimizedImageUrl } from '@/lib/optimized-image-path';
 import { site } from '@/data/site';
 import { formatPrice } from '@/lib/format';
 import type { Collaboration, Product } from '@/types';
@@ -55,7 +55,7 @@ export function productMetadata(product: Product): Metadata {
   const url = `${site.url}/producto/${product.slug}`;
   const description = productDescription(product);
   const title = `${product.name} — ${getCategoryName(product.category)}`;
-  const image = product.images[0] ? `${site.url}${getImageUrl(product.images[0])}` : undefined;
+  const image = product.images[0] ? `${site.url}${getOptimizedImageUrl(product.images[0])}` : undefined;
 
   return {
     title,
@@ -103,7 +103,7 @@ export function productJsonLd(product: Product) {
     name: product.name,
     description: productDescription(product),
     sku: product.slug,
-    image: product.images.map((image) => `${site.url}${getImageUrl(image)}`),
+    image: product.images.map((image) => `${site.url}${getOptimizedImageUrl(image)}`),
     brand: product.brand !== 'Sin marca' ? { '@type': 'Brand', name: product.brand } : undefined,
     category: getCategoryName(product.category),
     size: product.size ?? undefined,
@@ -155,7 +155,7 @@ export function organizationJsonLd() {
 
 export function collaborationMetadata(collaboration: Collaboration): Metadata {
   const url = `${site.url}/colaboraciones/${collaboration.slug}`;
-  const image = `${site.url}${collaboration.heroImage}`;
+  const image = `${site.url}${getOptimizedImageUrl(collaboration.heroImage)}`;
   return {
     title: collaboration.title,
     description: truncate(collaboration.description),

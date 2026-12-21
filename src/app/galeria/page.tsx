@@ -4,6 +4,7 @@ import { GalleryGrid } from '@/components/gallery/GalleryGrid';
 import { Icon } from '@/components/ui/Icon';
 import { galleryPhotos } from '@/data/gallery';
 import { getImageSize, getImageUrl } from '@/data/image-sizes';
+import { getOptimizedImageUrl } from '@/lib/optimized-image-path';
 import { site } from '@/data/site';
 
 // ============================================================
@@ -24,7 +25,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/galeria' },
   openGraph: {
     title: `Galería ZS | ${site.name}`,
-    images: [{ url: `${site.url}${getImageUrl('/images/gallery/hero.jpg')}` }],
+    images: [{ url: `${site.url}${getOptimizedImageUrl('/images/gallery/hero.jpg')}` }],
   },
 };
 

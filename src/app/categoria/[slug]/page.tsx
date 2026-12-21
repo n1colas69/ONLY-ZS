@@ -2,19 +2,14 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { FilterBar } from '@/components/filters/FilterBar';
+import { Suspense } from 'react';
 import { ProductGrid } from '@/components/products/ProductGrid';
+import { StaticCatalog } from '@/components/products/StaticCatalog';
 import { categories, getCategory } from '@/data/categories';
 import { getImageUrl } from '@/data/image-sizes';
+import { getOptimizedImageUrl } from '@/lib/optimized-image-path';
 import { site } from '@/data/site';
 import { getBrands, getCategoryImage, getProductsByCategory } from '@/lib/catalog';
-import {
-  applyFilters,
-  parseFilters,
-  parseSort,
-  sortProducts,
-  type SearchParams,
-} from '@/lib/filters';
 import { breadcrumbJsonLd, jsonLdScript } from '@/lib/seo';
 
 // ============================================================
@@ -56,32 +51,21 @@ export async function generateMetadata({
     alternates: { canonical: `/categoria/${category.slug}` },
     openGraph: {
       title: `${category.title} | ${site.name}`,
-      images: cover ? [{ url: `${site.url}${getImageUrl(cover)}` }] : undefined,
+      images: cover ? [{ url: `${site.url}${getOptimizedImageUrl(cover)}` }] : undefined,
     },
   };
 }
 
-const CATEGORY_SLUGS = categories.map((category) => category.slug);
-
 export default async function CategoryPage({
   params,
-  searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<SearchParams>;
 }) {
   const { slug } = await params;
   const category = getCategory(slug);
   if (!category) notFound();
 
-  const query = await searchParams;
-  // La categoría ya está fijada por la URL: el filtro de categoría
-  // dentro de la barra se ignora acá.
-  const filters = { ...parseFilters(query, CATEGORY_SLUGS), category: null };
-  const sort = parseSort(query);
-
   const all = getProductsByCategory(category.slug);
-  const results = sortProducts(applyFilters(all, filters), sort);
   const cover = category.image ?? getCategoryImage(category.slug);
 
   return (
@@ -128,18 +112,9 @@ export default async function CategoryPage({
       </header>
 
       <div className="edge py-6 md:py-10">
-        <FilterBar
-          base={`/categoria/${category.slug}`}
-          params={query}
-          filters={filters}
-          sort={sort}
-          brands={getBrands()}
-          count={results.length}
-          showCategories={false}
-        />
-        <div className="pt-6">
-          <ProductGrid products={results} numbered />
-        </div>
+        <Suspense fallback={<ProductGrid products={all} numbered />}>
+          <StaticCatalog base={`/categoria/${category.slug}`} catalog={all} brands={getBrands()} category={category.slug} />
+        </Suspense>
       </div>
     </>
   );
