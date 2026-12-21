@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>Redirigiendo · ONLY ZS</title>
+  </head>
+  <body>
+    <p>Abriendo colaboraciones de ONLY ZS…</p>
+    <script>
+      const brand = new URLSearchParams(window.location.search).get('brand');
+      const destination = brand
+        ? `/colaboraciones/${encodeURIComponent(brand)}/`
+        : '/colaboraciones/';
+      window.location.replace(destination);
+    </script>
+  </body>
+</html>

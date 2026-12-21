@@ -5,6 +5,8 @@ import { infoPages, site } from '@/data/site';
 import { getPublicProducts } from '@/lib/catalog';
 import { isForSale } from '@/lib/format';
 
+export const dynamic = 'force-static';
+
 // ============================================================
 // SITEMAP
 // ------------------------------------------------------------
@@ -17,7 +19,7 @@ import { isForSale } from '@/lib/format';
 // ============================================================
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const url = (path: string) => `${site.url}${path}`;
+  const url = (path: string) => `${site.url}${path === '/' ? '/' : `${path}/`}`;
 
   return [
     { url: url('/'), changeFrequency: 'weekly', priority: 1 },

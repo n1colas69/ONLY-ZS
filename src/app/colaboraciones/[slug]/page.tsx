@@ -5,7 +5,7 @@ import type { Metadata } from 'next';
 import { CollabGallery } from '@/components/collaborations/CollabGallery';
 import { Icon } from '@/components/ui/Icon';
 import { collaborations, getCollaboration } from '@/data/collaborations';
-import { getImageSize } from '@/data/image-sizes';
+import { getImageSize, getImageUrl } from '@/data/image-sizes';
 import { collaborationMetadata } from '@/lib/seo';
 
 // ============================================================
@@ -55,7 +55,7 @@ export default async function CollaborationPage({
   // visor no necesita importar el mapa completo de medidas.
   const galleryPhotos = collaboration.gallery.map((src, index) => {
     const [width, height] = getImageSize(src);
-    return { src, alt: `${collaboration.title} — foto ${index + 1}`, width, height };
+    return { src: getImageUrl(src), alt: `${collaboration.title} — foto ${index + 1}`, width, height };
   });
 
   return (
@@ -63,7 +63,7 @@ export default async function CollaborationPage({
       <header className="relative">
         <div className="relative aspect-4/5 w-full md:aspect-21/9">
           <Image
-            src={collaboration.heroImage}
+            src={getImageUrl(collaboration.heroImage)}
             alt=""
             fill
             priority

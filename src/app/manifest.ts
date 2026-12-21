@@ -1,5 +1,8 @@
 import type { MetadataRoute } from 'next';
 import { site } from '@/data/site';
+import { getImageUrl } from '@/data/image-sizes';
+
+export const dynamic = 'force-static';
 
 // ============================================================
 // MANIFEST (PWA)
@@ -21,15 +24,15 @@ export default function manifest(): MetadataRoute.Manifest {
     name: `${site.name} — Vintage & Second Hand`,
     short_name: site.name,
     description: site.description,
-    start_url: '/',
+    start_url: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/`,
     display: 'standalone',
     background_color: '#F7F6F3',
     theme_color: '#0D0D0D',
     lang: 'es-AR',
     categories: ['shopping'],
     icons: [
-      { src: '/images/brand/logo.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-      { src: '/images/brand/logo.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+      { src: getImageUrl('/images/brand/logo.png'), sizes: '192x192', type: 'image/png', purpose: 'any' },
+      { src: getImageUrl('/images/brand/logo.png'), sizes: '512x512', type: 'image/png', purpose: 'any' },
     ],
   };
 }

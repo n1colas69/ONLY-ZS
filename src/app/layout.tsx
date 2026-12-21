@@ -4,7 +4,7 @@ import { BackButton } from '@/components/layout/BackButton';
 import { Footer } from '@/components/layout/Footer';
 import { Header } from '@/components/layout/Header';
 import { Overlays } from '@/components/layout/Overlays';
-import { getImageUrl } from '@/data/image-sizes';
+import { getOptimizedImageUrl } from '@/lib/optimized-image-path';
 import { site } from '@/data/site';
 import { getLiteCatalog } from '@/lib/catalog';
 import { jsonLdScript, organizationJsonLd } from '@/lib/seo';
@@ -84,11 +84,11 @@ export const metadata: Metadata = {
     // Imagen por defecto para compartir: la usa cualquier página que
     // no ponga la suya propia (el producto y la colaboración sí
     // tienen la suya, en src/lib/seo.ts).
-    images: [{ url: `${site.url}${getImageUrl('/images/gallery/hero.jpg')}` }],
+    images: [{ url: `${site.url}${getOptimizedImageUrl('/images/gallery/hero.jpg')}` }],
   },
   twitter: {
     card: 'summary_large_image',
-    images: [`${site.url}${getImageUrl('/images/gallery/hero.jpg')}`],
+    images: [`${site.url}${getOptimizedImageUrl('/images/gallery/hero.jpg')}`],
   },
   robots: { index: true, follow: true },
   manifest: '/manifest.webmanifest',

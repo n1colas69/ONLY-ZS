@@ -47,5 +47,4 @@ export const galleryPhotos: GalleryPhoto[] = [
   { src: '/images/gallery/27.jpg', alt: 'Comunidad ONLY ZS — foto 27' },
   { src: '/images/gallery/28.jpg', alt: 'Comunidad ONLY ZS — foto 28' },
   { src: '/images/gallery/29.jpg', alt: 'Comunidad ONLY ZS — foto 29' },
-  { src: '/images/gallery/30.jpg', alt: 'Comunidad ONLY ZS — foto 30' },
 ];

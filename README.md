@@ -1,130 +1,67 @@
 # ONLY ZS
 
-Tienda de vintage y second hand. Zona Sur, La Rioja, Argentina.
-[onlyzs.com.ar](https://onlyzs.com.ar) · [@only_zonasur](https://www.instagram.com/only_zonasur/)
+Catálogo de vintage y second hand. Los productos, precios y descripciones siguen en `src/data/products.ts`; las fotos originales se conservan en `public/images/`. En cada compilación se crean variantes WebP estáticas y responsivas. Cloudflare Pages sirve solo archivos; carrito, favoritos, búsqueda, filtros y galería continúan funcionando en el navegador.
 
-Cada pieza es única: cuando se vende, se vende. No hay pago online — el pedido se coordina por WhatsApp.
+## Desarrollo, verificación y build
 
----
-
-## Arrancar
-
-Necesitás [Node.js](https://nodejs.org) instalado (versión 20 o superior).
+Requiere Node.js 22.
 
 ```bash
-npm install     # solo la primera vez
-npm run dev     # abre http://localhost:3000
+npm ci
+npm run dev
+npm run verify
+npm run build
+npm run check:export
 ```
 
-Mientras `npm run dev` esté corriendo, cualquier cambio que guardes se ve en el navegador al instante.
+`npm run build` mide las imágenes, genera sus variantes WebP con Sharp, exporta Next.js a `out/` y quita los originales solo de `out/`. Los originales de `public/images/` no se modifican. La ruta `/_next/image` no se usa. `npm run dev` prepara los mismos derivados para desarrollo local.
 
----
+Las URL antiguas `/gallery.html` e `/index.html` se redirigen desde Pages; `/brand.html?brand=...` y `/?producto=...` conservan su salto a las rutas actuales.
 
-## Los comandos
+## Publicar en Cloudflare Pages
 
-| Comando | Qué hace |
-|---|---|
-| `npm run dev` | Levanta el sitio en tu compu para ver los cambios |
-| `npm test` | **Revisa que el catálogo esté bien escrito.** Corrélo siempre antes de publicar |
-| `npm run images` | Mide las fotos nuevas. Corrélo cada vez que agregues o cambies una |
-| `npm run build` | Compila el sitio como se publica. Si falla, hay algo mal |
-| `npm run lint` | Busca errores comunes en el código |
-| `npm run typecheck` | Revisa que los datos tengan la forma correcta |
+Cloudflare Pages se conecta directamente al repositorio GitHub. Cada push a `main` genera una publicación de producción y cada pull request puede generar un preview. Ya no se necesita un workflow de GitHub Actions.
 
-**El flujo normal para cargar un producto es:**
+En Cloudflare, crea un proyecto Pages importando `n1colas69/ONLY-ZS` y configura:
 
-```bash
-npm run images
-npm test
-git add . && git commit -m "Agrego campera Carhartt" && git push
-```
+- Framework preset: **Next.js (Static HTML Export)**
+- Production branch: `main`
+- Build command: `npm ci && npm run verify && npm run build && npm run check:export`
+- Build output directory: `out`
+- Root directory: `/`
+- Environment variable `NODE_VERSION`: `22`
+- Environment variable `SKIP_DEPENDENCY_INSTALL`: `1` (the build command runs the lockfile install itself)
 
-Vercel publica solo. En un minuto está online.
+No configures Workers/Functions: el export no necesita servidor. La variable `NEXT_PUBLIC_BASE_PATH` queda vacía para el dominio personalizado. Para compilar la ruta de proyecto `n1colas69.github.io/ONLY-ZS/`, usa `/ONLY-ZS` como valor, pero la publicación principal de ONLY ZS está preparada para `onlyzs.com.ar`.
 
----
+## Dominio
 
-## Dónde está cada cosa
+En Workers & Pages, abre el proyecto y ve a **Custom domains → Set up a custom domain**. Agrega `onlyzs.com.ar`. Para servir un dominio raíz, Cloudflare Pages exige que la zona `onlyzs.com.ar` esté en la cuenta Cloudflare y que el dominio use los nameservers que Cloudflare te asigne. Actualiza la delegación desde el registrador cuando decidas hacerlo; este repositorio no cambia DNS. Pages crea la ruta DNS para el proyecto al completar el flujo. Puedes añadir `www.onlyzs.com.ar` como dominio adicional desde el mismo panel.
 
-```
-ONLY-ZS/
-├── src/data/            ← ACÁ EDITÁS VOS
-│   ├── products.ts          el catálogo: los 62 productos
-│   ├── categories.ts        las 6 categorías
-│   ├── collaborations.ts    las colaboraciones
-│   ├── gallery.ts           las fotos de la comunidad
-│   ├── site.ts              WhatsApp, redes, textos, FAQ
-│   └── image-sizes.ts       generado por `npm run images` — no lo edites
-│
-├── public/images/       ← ACÁ VAN LAS FOTOS
-│   ├── products/<slug>/     una carpeta por pieza
-│   ├── gallery/             Galería ZS
-│   ├── categories/          portadas de categoría
-│   ├── collaborations/      colaboraciones
-│   └── brand/               logo y portada
-│
-├── src/app/             las páginas
-├── src/components/      las piezas visuales
-├── src/lib/             la lógica (carrito, WhatsApp, búsqueda, filtros)
-├── src/types/           la forma que tienen los datos
-├── tests/               los tests que corre `npm test`
-├── scripts/             scripts de mantenimiento
-│
-└── legacy/              el sitio anterior, archivado como referencia
-```
+El antiguo `public/CNAME` de GitHub Pages no es necesario y fue eliminado. Cloudflare administra el dominio personalizado desde el panel.
 
-**Para modificar cualquier cosa, la guía es [CUSTOMIZATION.md](CUSTOMIZATION.md).** Está escrita sin tecnicismos.
+## Agregar productos y fotos
 
----
+1. Agrega el producto a `src/data/products.ts` con su slug, precio, descripción y categoría.
+2. Guarda las fotografías originales en `public/images/products/<slug>/` (`1.jpg`, `2.jpg`, etc.).
+3. Ejecuta `npm run images` para refrescar dimensiones y huellas; los pasos de build vuelven a generarlas automáticamente.
+4. Ejecuta `npm run verify` y sube el cambio a `main`.
 
-## Las páginas
+Sharp crea WebP de calidad 76 en anchuras de 480, 960, 1280 y hasta 1600 px según el original. Next.js produce `srcset` para que el navegador elija un tamaño apropiado. Las imágenes no prioritarias usan lazy loading; las imágenes principales mantienen prioridad alta. Los archivos derivados se guardan en `public/images-optimized/` durante el build y están excluidos de Git. `npm run check:export` comprueba los recursos y rutas del sitemap, que no se use `/_next/image`, y los límites de Pages. No edites `src/data/image-sizes.ts` a mano.
 
-| Dirección | Qué es |
-|---|---|
-| `/` | Home |
-| `/tienda` | Catálogo completo con filtros |
-| `/producto/{slug}` | Una página por pieza (56 en total) |
-| `/categoria/{slug}` | Catálogo filtrado por categoría |
-| `/galeria` | Galería ZS |
-| `/colaboraciones` y `/colaboraciones/{slug}` | Colaboraciones |
-| `/info/{slug}` | Info, Envíos, Cambios, FAQ |
-| `/carrito` | La bolsa y el checkout por WhatsApp |
-| `/favoritos` | Las piezas guardadas |
+## Límites y errores comunes
 
----
+Cloudflare Pages Free documenta 500 builds al mes, una compilación concurrente, un máximo de 20.000 archivos por sitio y 25 MiB por archivo. La optimización mantiene cada imagen por debajo del límite de archivo. Los builds tienen un límite de tiempo documentado de 20 minutos. Revisa la [tabla vigente de límites](https://developers.cloudflare.com/pages/platform/limits/).
 
-## Cómo está hecho
+Los términos de Cloudflare Developer Platform permiten alojar contenido y no indican una prohibición general de uso comercial. El acuerdo sí prohíbe procesar o recopilar datos de tarjetas en un sitio que recibe servicios Free. ONLY ZS no cobra en la web: el pedido se coordina por WhatsApp. Consulta los [términos específicos de Developer Platform](https://www.cloudflare.com/service-specific-terms-developer-platform/) y el [acuerdo self-serve](https://www.cloudflare.com/terms-update/).
 
-- **Next.js 16** (App Router) + **React 19** + **TypeScript** + **Tailwind CSS 4**
-- **Sin base de datos, sin panel de administración, sin backend.** El catálogo es un archivo de texto (`src/data/products.ts`). Editarlo publica.
-- **Sin librerías de más.** El carrito, la búsqueda, los filtros, el estado y los íconos están escritos a mano, en pocas líneas. Las únicas dependencias son Next, React y Tailwind.
-- **Casi todo se arma en el servidor.** El navegador recibe HTML terminado. Solo cuatro cosas necesitan JavaScript: la bolsa, los favoritos, el buscador y el visor de la galería.
-- **El carrito y los favoritos viven en el navegador de cada persona** (`localStorage`). No se guarda nada en ningún servidor.
-- **Las fotos las optimiza Next.js.** Vos subís un JPG y él genera las versiones AVIF y WebP en el tamaño que cada pantalla necesita.
+- Si faltan fotos al compilar, confirma que existen en `public/images/`; el script procesa JPEG y PNG recursivamente.
+- Si una ruta directa da 404, verifica el slug/ruta generada dentro de `out/` y `trailingSlash: true`.
+- Si Cloudflare supera el tiempo de build, revisa el log y la cantidad de imágenes añadidas; el procesamiento ocurre durante el build, nunca en visitas.
+- Si el dominio no activa, confirma la zona, nameservers y el estado de **Custom domains** en Cloudflare; revisa también posibles CAA que no permitan emitir el certificado.
 
-Los detalles técnicos y las decisiones están en [AI_CONTEXT.md](AI_CONTEXT.md).
+## Volver a Vercel
 
----
+La rama `main` y el proyecto de Vercel no se modifican mientras esta migración no se integre. Si se integra y luego necesitas volver, revierte el commit de migración y restaura la configuración de Vercel (servidor, redirecciones y optimizador) desde la versión anterior. Desconectar Cloudflare Pages y cambiar DNS son acciones separadas que se realizan desde sus paneles; conserva el proyecto de Vercel hasta verificar el cambio.
 
-## Publicar
-
-El sitio está en **Vercel**, conectado al repositorio de GitHub. Cada `git push` a la rama `main` publica automáticamente.
-
-**Primera configuración** (solo una vez):
-
-1. Entrá a [vercel.com](https://vercel.com) e importá el repositorio `n1colas69/ONLY-ZS`.
-2. Vercel detecta Next.js solo — no hay que configurar nada.
-3. En *Settings → Domains*, agregá `onlyzs.com.ar`.
-4. En el panel de tu proveedor de dominio, apuntá los registros DNS a Vercel (Vercel te dice exactamente cuáles).
-
-> El sitio anterior estaba en GitHub Pages. El archivo `public/CNAME` se conservó por si alguna vez hay que volver atrás.
-
----
-
-## Documentación
-
-| Archivo | Para qué |
-|---|---|
-| [CUSTOMIZATION.md](CUSTOMIZATION.md) | **Cómo modificar el sitio.** Escrito para no programadores |
-| [MIGRATION.md](MIGRATION.md) | Análisis del sitio anterior y por qué se reconstruyó así |
-| [AI_CONTEXT.md](AI_CONTEXT.md) | Contexto para pasarle a una IA cuando quieras cambios |
-| [legacy/README.md](legacy/README.md) | Qué hay en la carpeta del sitio viejo |
+Guía de edición: [CUSTOMIZATION.md](CUSTOMIZATION.md).

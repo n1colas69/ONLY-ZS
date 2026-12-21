@@ -1,15 +1,8 @@
 import type { Metadata } from 'next';
-import { FilterBar } from '@/components/filters/FilterBar';
+import { Suspense } from 'react';
 import { ProductGrid } from '@/components/products/ProductGrid';
-import { categories } from '@/data/categories';
 import { getBrands, getPublicProducts } from '@/lib/catalog';
-import {
-  applyFilters,
-  parseFilters,
-  parseSort,
-  sortProducts,
-  type SearchParams,
-} from '@/lib/filters';
+import { StaticCatalog } from '@/components/products/StaticCatalog';
 
 // ============================================================
 // CATÁLOGO — /tienda
@@ -34,19 +27,8 @@ export const metadata: Metadata = {
   alternates: { canonical: '/tienda' },
 };
 
-const CATEGORY_SLUGS = categories.map((category) => category.slug);
-
-export default async function ShopPage({
-  searchParams,
-}: {
-  searchParams: Promise<SearchParams>;
-}) {
-  const params = await searchParams;
-  const filters = parseFilters(params, CATEGORY_SLUGS);
-  const sort = parseSort(params);
-
+export default function ShopPage() {
   const catalog = getPublicProducts();
-  const results = sortProducts(applyFilters(catalog, filters), sort);
 
   return (
     <div className="edge py-6 md:py-10">
@@ -55,18 +37,9 @@ export default async function ShopPage({
         <p className="label mt-2">{catalog.length} piezas · Cada una es única</p>
       </header>
 
-      <FilterBar
-        base="/tienda"
-        params={params}
-        filters={filters}
-        sort={sort}
-        brands={getBrands()}
-        count={results.length}
-      />
-
-      <div className="pt-6">
-        <ProductGrid products={results} numbered />
-      </div>
+      <Suspense fallback={<ProductGrid products={catalog} numbered />}>
+        <StaticCatalog base="/tienda" catalog={catalog} brands={getBrands()} />
+      </Suspense>
     </div>
   );
 }
